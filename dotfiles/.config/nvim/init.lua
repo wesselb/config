@@ -24,7 +24,6 @@ opt.tabstop = 4
 opt.expandtab = true
 opt.autoindent = true
 
-opt.colorcolumn = "88"
 opt.textwidth = 0
 
 opt.incsearch = true
@@ -49,6 +48,9 @@ map("n", "<leader>w-", ":sp<CR>", { silent = true })
 map("n", "<leader>w/", ":vsp<CR>", { silent = true })
 
 map("n", "<leader>l", ":lclose<CR>", { silent = true })
+
+-- Global color column:
+opt.colorcolumn = "88"
 
 -- Per-filetype color column:
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
@@ -157,6 +159,9 @@ require("lazy").setup({
 		config = function()
 			require("telescope").setup({
 				defaults = {
+					-- Temporary, until `telescope` is compatible with the latest
+					-- `treesitter`.
+					preview = { treesitter = false },
 					file_ignore_patterns = {
 						"^.git/",
 						"/.git/",
@@ -356,7 +361,10 @@ require("lazy").setup({
 		opts = {},
 		config = function()
 			require("render-markdown").setup({
+				-- Turn it off for now.
+				enabled = false,
 				code = {
+					-- Show code block backticks.
 					conceal_delimiters = false,
 					language = false,
 					border = "none",
@@ -367,6 +375,10 @@ require("lazy").setup({
 
 	{
 		"lervag/vimtex",
+		-- Necessary to make headless commands work.
+		lazy = false,
+		-- For reverse search, use the following template:
+		--   nvim --headless -c "VimtexInverseSearch %line '%file'"
 		ft = { "tex" },
 		init = function()
 			vim.g.vimtex_view_method = "skim"
@@ -402,13 +414,6 @@ require("lazy").setup({
 
 vim.cmd.colorscheme("solarized")
 
--- Insert a reference.
-function _G.InsertReference(output)
-	local first = vim.split(output, " | ")[1] or output
-	vim.api.nvim_put({ first }, "c", true, true)
-	vim.cmd("startinsert!")
-end
-
 -- Organise TODOs.
 function _G.OrganiseTODOs()
 	vim.cmd("update")
@@ -436,3 +441,10 @@ function _G.OrganiseTODOs()
 end
 
 map("n", "<leader>t", _G.OrganiseTODOs, { silent = true })
+
+-- Disable animations in `neovide`.
+if vim.g.neovide then
+	vim.g.neovide_cursor_animation_length = 0
+	vim.g.neovide_cursor_animate_in_insert_mode = false
+	vim.g.neovide_cursor_animate_command_line = false
+end
