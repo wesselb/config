@@ -2,8 +2,9 @@
 vim.g.python3_host_prog = vim.fn.expand("~/.venvs/nvim/bin/python")
 local todo_py_path = vim.fn.expand("~/Dropbox/Projects/PyLib/config/todo.py")
 
--- Parse `--no-tree` argument.
+-- Parse env. vars which should disable features.
 local no_tree = vim.env.NVIM_NO_TREE == "1"
+local no_format = vim.env.NVIM_NO_FORMAT == "1"
 
 -- Leader:
 vim.g.mapleader = " "
@@ -298,18 +299,20 @@ require("lazy").setup({
 				end,
 			})
 
-			autocmd("BufWritePre", {
-				pattern = "*.py",
-				callback = function()
-					vim.lsp.buf.code_action({
-						apply = true,
-						context = {
-							only = { "source.organizeImports.ruff" },
-							diagnostics = {},
-						},
-					})
-				end,
-			})
+			if not no_format then
+				autocmd("BufWritePre", {
+					pattern = "*.py",
+					callback = function()
+						vim.lsp.buf.code_action({
+							apply = true,
+							context = {
+								only = { "source.organizeImports.ruff" },
+								diagnostics = {},
+							},
+						})
+					end,
+				})
+			end
 		end,
 	},
 
@@ -321,10 +324,10 @@ require("lazy").setup({
 					python = { "ruff_format" },
 					lua = { "stylua" },
 				},
-				format_on_save = {
+				format_on_save = not no_format and {
 					timeout_ms = 1000,
 					lsp_format = "fallback",
-				},
+				} or nil,
 			})
 		end,
 	},
