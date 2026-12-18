@@ -6,7 +6,15 @@ home = Path("~").expanduser()
 now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
 # Link all dotfiles.
-for config_name in (".config/nvim/init.lua", ".tmux.conf", ".zshrc", ".ssh/config"):
+for config_name in (
+    ".config/nvim/init.lua",
+    ".tmux.conf",
+    ".zshrc",
+    ".ssh/config",
+    ".gitconfig",
+    ".gitignore_global",
+    ".ipython/profile_default/startup/10-startup.py",
+):
     source = dotfiles / config_name
     target = home / config_name
 

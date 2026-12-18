@@ -11,6 +11,7 @@ uv python update-shell
 `uv` can also install tools system-wide:
 
 ```bash
+uv tool install ipython
 uv tool install ruff
 uv tool install pipx
 ```
@@ -108,7 +109,7 @@ Suggested configuration:
 
 ## BetterTouchTool
 
-BetterTouchTool (BTT) can be used to create new application-specific shortcuts.
+BetterTouchTool (BTT) can be used to create new application-specific shortcuts or remap keys.
 
 ```bash
 brew install bettertouchtool
@@ -118,14 +119,6 @@ Suggested configuration:
 
 * Turn off window snapping.
 
-
-## Karabiner Elements
-
-Karabiner Elements can be used to remap keys.
-
-```bash
-brew install karabiner-elements
-```
 
 ## iStatMenus
 

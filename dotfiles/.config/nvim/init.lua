@@ -185,6 +185,7 @@ require("lazy").setup({
 				builtin.find_files({ silent = true })
 			end, {})
 			map("n", "<C-b>", builtin.buffers, { silent = true })
+			map("n", "<C-k>", builtin.live_grep, {})
 		end,
 	},
 

@@ -153,6 +153,29 @@ def dedent(todo: TODO) -> None:
     todo.parent = None
 
 
+def todo_headline(todo: TODO) -> str:
+    """Find the headline of a TODO."""
+    headline = todo.lines[0]
+
+    # Remove starting dash.
+    headline = headline.strip()
+    if headline.startswith("-") or headline.startswith("*"):
+        headline = headline[1:]
+
+    # Remove the checkbox.
+    for box in ("[ ]", "[/]", "[x]"):
+        headline = headline.replace(box, "")
+
+    # Remove any tags.
+    headline = re.sub(r"@[a-zA-Z]+(\(.*?\))?", "", headline)
+
+    # Strip and remove duplicate whitespace.
+    headline = headline.strip()
+    headline = re.sub(r"\s+", " ", headline)
+
+    return headline
+
+
 def process_todo(todo: TODO, path: str, to_archive: list[TODO]) -> bool:
     """Process a TODO, performing all actions.
 
@@ -174,9 +197,16 @@ def process_todo(todo: TODO, path: str, to_archive: list[TODO]) -> bool:
         to_archive.append(todo)
         retain = False
 
+    headline = todo_headline(todo)
+
     mask: list[bool] = []
     for subtodo in todo.todos:
-        mask.append(process_todo(subtodo, path, to_archive))
+        subtodo_path = path
+        if headline:
+            if subtodo_path:
+                subtodo_path += " / "
+            subtodo_path += headline
+        mask.append(process_todo(subtodo, subtodo_path, to_archive))
     # Perform archival according to mask:
     todo.todos = [t for m, t in zip(mask, todo.todos) if m]
 
@@ -231,6 +261,21 @@ def main(path: Path) -> None:
     process_section(document, "", to_archive)
     for todo in to_archive:
         archive.todos.append(todo)
+
+    # Enforce one clear line between TODOs in the archive.
+    for todo in archive.todos:
+        # Find the last one, which determines the whitespace.
+        while todo.todos:
+            todo = todo.todos[-1]
+
+        # Strip all clear lines.
+        while True:
+            if todo.lines[-1].strip() == "":
+                del todo.lines[-1]
+            else:
+                break
+        # Add one.
+        todo.lines.append("")
 
     pretty_print(document)
 

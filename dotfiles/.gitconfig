@@ -1,0 +1,10 @@
+[user]
+	email = wessel.p.bruinsma@gmail.com
+	name = Wessel Bruinsma
+[core]
+	editor = NVIM_NO_TREE=1 nvim -f
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
